@@ -829,14 +829,11 @@ class UncenteredOnlinePCA:
         # Update: W^{t+1} ∝ exp(log(W^t) - η * L^t)
         # Higher loss in a direction → lower eigenvalue → less likely to be discarded
         
-        # Normalize instance to bound loss
+        # Clip the update input to the unit ball, preserving subunit norms.
         x_norm_sq = np.dot(x, x)
-        if x_norm_sq > 1e-12:
-            # Normalized outer product (eigenvalues in [0, 1])
-            L = np.outer(x, x) / x_norm_sq
-        else:
-            # Zero instance, no update
+        if x_norm_sq == 0:
             return round_loss
+        L = np.outer(x, x) / max(1.0, x_norm_sq)
         
         # Matrix exponential update
         # W_new ∝ expm(logm(W) - η * L)
